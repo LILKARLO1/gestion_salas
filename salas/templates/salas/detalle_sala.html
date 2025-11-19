@@ -1,0 +1,84 @@
+{% extends "salas/base.html" %}
+
+{% block title %}Detalle de sala{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-light">
+        ← Volver al listado
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-5 mb-3">
+        <div class="card shadow">
+            <div class="card-body">
+                <h2 class="h4 mb-3">{{ sala.nombre }}</h2>
+                <p><strong>Capacidad máxima:</strong> {{ sala.capacidad_maxima }} personas</p>
+                <p>
+                    <strong>Estado actual:</strong>
+                    {% if sala.disponible %}
+                        <span class="badge bg-success">Disponible</span>
+                    {% else %}
+                        <span class="badge bg-danger">Ocupada</span>
+                    {% endif %}
+                </p>
+                <div class="mt-3">
+                    <a href="{% url 'reservar_sala' %}" class="btn btn-success">
+                        Reservar esta sala
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 mb-3">
+        <div class="card shadow h-100">
+            <div class="card-body">
+                <h3 class="h5 mb-3">Reservas asociadas</h3>
+
+                {% comment %}
+                    Se asume que la vista envía:
+                    - reservas (QuerySet de Reserva de esta sala)
+                    Si no, puedes usar sala.reserva_set.all en la vista.
+                {% endcomment %}
+
+                {% if reservas %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm align-middle">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>RUT</th>
+                                <th>Inicio</th>
+                                <th>Término</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for r in reservas %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ r.rut }}</td>
+                                    <td>{{ r.hora_inicio }}</td>
+                                    <td>{{ r.hora_fin }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-3">
+                                        No hay reservas para esta sala.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary">
+                        No hay reservas registradas para esta sala.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
